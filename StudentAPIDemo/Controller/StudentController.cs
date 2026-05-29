@@ -21,7 +21,7 @@ namespace StudentAPIDemo.Controller
             _studentRepository = studentRepository;
         }
 
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,User")]
         [HttpGet("GetStudentMarks")]
         public IActionResult GetStudentMarks()
         {
