@@ -4,10 +4,10 @@ namespace StudentAPIDemo.Interface
 {
     public interface IStudentRepository
     {
-        List<StudentMarks> GetStudentMarks();
-        List<StudentMarks> GetStudentMarksByID(int Id);
-        string AddStudentMarks(StudentMarksRequest smr);
-        string UpdateStudentMarks(StudentMarksRequest smr);
-        string DeleteStudentMarks(int Id);
+        Task<List<StudentMarks>> GetStudentMarksAsync();
+        Task<List<StudentMarks>> GetStudentMarksByIDAsync(int Id);
+        Task<string> AddStudentMarksAsync(StudentMarksRequest smr);
+        Task<string> UpdateStudentMarksAsync(StudentMarksRequest smr);
+        Task<string> DeleteStudentMarksAsync(int Id);
     }
 }

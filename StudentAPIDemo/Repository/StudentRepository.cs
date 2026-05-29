@@ -14,7 +14,7 @@ namespace StudentAPIDemo.Repository
             _configuration = configuration;
         }
 
-        public List<StudentMarks> GetStudentMarks()
+        public async Task<List<StudentMarks>> GetStudentMarksAsync()
         {
             List<StudentMarks> studentMarkList = new List<StudentMarks>();
 
@@ -25,11 +25,11 @@ namespace StudentAPIDemo.Repository
                 using (SqlCommand cmd = new SqlCommand("sp_GetStudentMarks", con))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    con.Open();
+                    await con.OpenAsync();
 
-                    using (SqlDataReader rdr = cmd.ExecuteReader())
+                    using (SqlDataReader rdr = await cmd.ExecuteReaderAsync())
                     {
-                        while (rdr.Read())
+                        while (await rdr.ReadAsync())
                         {
                             StudentMarks studentMarks = new StudentMarks();
 
@@ -50,7 +50,7 @@ namespace StudentAPIDemo.Repository
             return studentMarkList;
         }
 
-        public List<StudentMarks> GetStudentMarksByID(int Id)
+        public async Task<List<StudentMarks>> GetStudentMarksByIDAsync(int Id)
         {
             List<StudentMarks> studentMarkList = new List<StudentMarks>();
 
@@ -63,10 +63,10 @@ namespace StudentAPIDemo.Repository
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@StudentID", Id);
 
-                    con.Open();
-                    using (SqlDataReader rdr = cmd.ExecuteReader())
+                    await con.OpenAsync();
+                    using (SqlDataReader rdr = await cmd.ExecuteReaderAsync())
                     {
-                        while (rdr.Read())
+                        while (await rdr.ReadAsync())
                         {
                             StudentMarks studentMarks = new StudentMarks();
 
@@ -87,7 +87,7 @@ namespace StudentAPIDemo.Repository
             return studentMarkList;
         }
 
-        public string AddStudentMarks(StudentMarksRequest smr)
+        public async Task<string> AddStudentMarksAsync(StudentMarksRequest smr)
         {
             string connectionString = _configuration.GetConnectionString("MyConnection");
 
@@ -102,14 +102,14 @@ namespace StudentAPIDemo.Repository
                     cmd.Parameters.AddWithValue("@ObtainedMarks", smr.ObtainedMarks);
                     cmd.Parameters.AddWithValue("@ExamDate", smr.ExamDate);
 
-                    con.Open();
-                    cmd.ExecuteNonQuery();
+                    await con.OpenAsync();
+                    await cmd.ExecuteNonQueryAsync();
                 }
             }
             return "Student Marks Added Successfully.";
         }
 
-        public string UpdateStudentMarks(StudentMarksRequest smr)
+        public async Task<string> UpdateStudentMarksAsync(StudentMarksRequest smr)
         {
             string connectionString = _configuration.GetConnectionString("MyConnection");
 
@@ -123,14 +123,14 @@ namespace StudentAPIDemo.Repository
                     cmd.Parameters.AddWithValue("@ObtainedMarks", smr.ObtainedMarks);
                     cmd.Parameters.AddWithValue("@ExamDate", smr.ExamDate);
 
-                    con.Open();
-                    cmd.ExecuteNonQuery();
+                    await con.OpenAsync();
+                    await cmd.ExecuteNonQueryAsync();
                 }
             }
             return "Student Marks Updated Successfully.";
         }
 
-        public string DeleteStudentMarks(int Id)
+        public async Task<string> DeleteStudentMarksAsync(int Id)
         {
             string connectionString = _configuration.GetConnectionString("MyConnection");
 
@@ -142,8 +142,8 @@ namespace StudentAPIDemo.Repository
 
                     cmd.Parameters.AddWithValue("@MarkID", Id);
 
-                    con.Open();
-                    cmd.ExecuteNonQuery();
+                    await con.OpenAsync();
+                    await cmd.ExecuteNonQueryAsync();
                 }
             }
             return "Student Marks Deleted Successfully.";

@@ -23,41 +23,41 @@ namespace StudentAPIDemo.Controller
 
         [Authorize(Roles = "Admin,User")]
         [HttpGet("GetStudentMarks")]
-        public IActionResult GetStudentMarks()
+        public async Task<IActionResult> GetStudentMarks()
         {
-            var data = _studentRepository.GetStudentMarks();
+            var data = _studentRepository.GetStudentMarksAsync();
             return Ok(data);
         }
 
         [Authorize(Roles = "Admin,User")]
         [HttpGet("GetStudentMarksByID/{Id}")]
-        public IActionResult GetStudentMarksByID(int Id)
+        public async Task<IActionResult> GetStudentMarksByID(int Id)
         {
-            var data = _studentRepository.GetStudentMarksByID(Id);
+            var data = _studentRepository.GetStudentMarksByIDAsync(Id);
             return Ok(data);
         }
 
         [Authorize(Roles = "Admin,User")]
         [HttpPost("AddStudentMarks")]
-        public IActionResult AddStudentMarks(StudentMarksRequest smr)
+        public async Task<IActionResult> AddStudentMarks(StudentMarksRequest smr)
         {
-            var result = _studentRepository.AddStudentMarks(smr);
+            var result = _studentRepository.AddStudentMarksAsync(smr);
             return Ok(result);
         }
 
         [Authorize(Roles = "Admin,User")]
         [HttpPut("UpdateStudentMarks")]
-        public IActionResult UpdateStudentMarks(StudentMarksRequest smr)
+        public async Task<IActionResult> UpdateStudentMarks(StudentMarksRequest smr)
         {
-            var result = _studentRepository.UpdateStudentMarks(smr);
+            var result = _studentRepository.UpdateStudentMarksAsync(smr);
             return Ok(result);
         }
 
         [Authorize(Roles = "Admin")]
         [HttpDelete("DeleteStudentMarks/{Id}")]
-        public IActionResult DeleteStudentMarks(int Id)
+        public async Task<IActionResult> DeleteStudentMarks(int Id)
         {
-            var result = _studentRepository.DeleteStudentMarks(Id);
+            var result = _studentRepository.DeleteStudentMarksAsync(Id);
             return Ok(result);
         }
     }
