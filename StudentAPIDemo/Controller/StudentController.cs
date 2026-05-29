@@ -13,6 +13,7 @@ namespace StudentAPIDemo.Controller
     [ApiController]
     public class StudentController : ControllerBase
     {
+        //Implemented Dependency Injection
         private readonly IStudentRepository _studentRepository;
 
         public StudentController(IStudentRepository studentRepository)
