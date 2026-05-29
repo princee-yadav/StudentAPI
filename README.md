@@ -1,8 +1,8 @@
 # Student Management Web API
 
-A secure ASP.NET Core Web API project built using ADO.NET, SQL Server, Stored Procedures, JWT Authentication, Role-Based Authorization, and Dependency Injection.
+A production-style ASP.NET Core Web API project built using ADO.NET, SQL Server, JWT Authentication, Refresh Tokens, Dependency Injection, Repository Pattern, Middleware, Async/Await, and Rate Limiting.
 
-This project demonstrates enterprise-level backend development concepts including CRUD operations, authentication, repository pattern, and secure API access.
+This project demonstrates enterprise backend development concepts and clean architecture practices using ASP.NET Core.
 
 ---
 
@@ -13,9 +13,14 @@ This project demonstrates enterprise-level backend development concepts includin
 * SQL Server
 * Stored Procedures
 * JWT Authentication
+* Refresh Tokens
 * Role-Based Authorization
 * Dependency Injection
 * Repository Pattern
+* Service Layer Pattern
+* Middleware
+* Async/Await
+* Rate Limiting
 * Swagger UI
 
 ---
@@ -25,7 +30,7 @@ This project demonstrates enterprise-level backend development concepts includin
 ## Student Marks Management
 
 * Get all student marks
-* Get student marks by Student ID
+* Get student marks by ID
 * Add student marks
 * Update student marks
 * Delete student marks
@@ -34,72 +39,192 @@ This project demonstrates enterprise-level backend development concepts includin
 
 ## Authentication & Authorization
 
-* JWT Token generation
-* Database-based login validation
+* JWT Token Authentication
+* Refresh Token Authentication
+* Refresh Token Rotation
+* Database-based user validation
 * Role-based authorization
-* Protected API endpoints
 
-Roles supported:
+Supported Roles:
 
 * Admin
 * User
 
 ---
 
-# Database Structure
+# Advanced Backend Features
 
-## Tables
+## Middleware
 
-### Students
+### Logging Middleware
 
-Stores student information.
+Logs:
 
-### Subjects
+* Request method
+* Request URL
+* Response status code
+* Timestamp
 
-Stores subject details.
+Features:
 
-### Marks
+* Automatically creates Logs folder
+* Creates daily log files
+* Stores all logs of same day in one file
 
-Stores marks obtained by students.
+Example:
 
-### Users
-
-Stores allowed login users with roles.
+```text
+Logs/
+   2026-05-29.txt
+```
 
 ---
 
-# Stored Procedures Used
+### Exception Middleware
 
-* sp_GetStudentMarks
-* sp_GetStudentMarksByID
-* sp_AddStudentMarks
-* sp_UpdateStudentMarks
-* sp_DeleteStudentMarks
-* sp_ValidateUser
+Handles all unhandled exceptions globally.
+
+Features:
+
+* Centralized exception handling
+* Prevents application crash
+* Returns standardized API response
+* Logs exception details
+
+---
+
+## Async/Await Implementation
+
+All database operations are implemented asynchronously using:
+
+* OpenAsync()
+* ExecuteReaderAsync()
+* ExecuteNonQueryAsync()
+
+Benefits:
+
+* Better scalability
+* Better thread utilization
+* Improved API performance
+
+---
+
+## Rate Limiting
+
+Implemented using:
+
+* AspNetCoreRateLimit
+
+Features:
+
+* Prevents API abuse
+* Protects against excessive requests
+* Returns HTTP 429 status code
 
 ---
 
 # Project Architecture
 
 ```text
-Controller
+Controllers
    ↓
-Repository Interface
+Services
    ↓
-Repository Implementation
-   ↓
-ADO.NET
+Repositories
    ↓
 SQL Server
 ```
 
 ---
 
+# Folder Structure
+
+```text
+StudentAPIDemo
+│
+├── Controllers
+│   ├── AuthController.cs
+│   └── StudentController.cs
+│
+├── Interfaces
+│   ├── IAuthRepository.cs
+│   ├── IStudentRepository.cs
+│   └── ITokenService.cs
+│
+├── Repository
+│   ├── AuthRepository.cs
+│   └── StudentRepository.cs
+│
+├── Services
+│   └── TokenService.cs
+│
+├── Middleware
+│   ├── LoggingMiddleware.cs
+│   └── ExceptionMiddleware.cs
+│
+├── Models
+│
+├── Logs
+│
+├── Program.cs
+│
+└── appsettings.json
+```
+
+---
+
+# Database Tables
+
+## Students
+
+Stores student details.
+
+## Subjects
+
+Stores subject information.
+
+## Marks
+
+Stores obtained marks for students.
+
+## Users
+
+Stores application users and roles.
+
+## RefreshTokens
+
+Stores refresh tokens for secure authentication.
+
+---
+
+# Stored Procedures Used
+
+## Student Procedures
+
+* sp_GetStudentMarks
+* sp_GetStudentMarksByID
+* sp_AddStudentMarks
+* sp_UpdateStudentMarks
+* sp_DeleteStudentMarks
+
+---
+
+## Authentication Procedures
+
+* sp_ValidateUser
+* sp_SaveRefreshToken
+* sp_ValidateRefreshToken
+* sp_DeactivateRefreshToken
+
+---
+
 # API Endpoints
 
-## Authentication
+---
 
-### Login
+# Authentication APIs
+
+## Login
 
 ```http
 POST /api/Auth/Login
@@ -114,69 +239,94 @@ Request Body:
 }
 ```
 
+Response:
+
+```json
+{
+  "accessToken": "JWT_TOKEN",
+  "refreshToken": "REFRESH_TOKEN"
+}
+```
+
 ---
 
-## Student APIs
+## Refresh Token
 
-### Get All Student Marks
+```http
+POST /api/Auth/RefreshToken
+```
+
+Request Body:
+
+```json
+{
+  "refreshToken": "YOUR_REFRESH_TOKEN"
+}
+```
+
+---
+
+# Student APIs
+
+## Get All Student Marks
 
 ```http
 GET /api/Student/GetStudentMarks
 ```
 
-Authorization:
+Access:
 
 * Admin
 * User
 
 ---
 
-### Get Student Marks By ID
+## Get Student Marks By ID
 
 ```http
 GET /api/Student/GetStudentMarksByID/{id}
 ```
 
-Authorization:
+Access:
 
 * Admin
 * User
 
 ---
 
-### Add Student Marks
+## Add Student Marks
 
 ```http
 POST /api/Student/AddStudentMarks
 ```
 
-Authorization:
+Access:
 
 * Admin
 * User
 
 ---
 
-### Update Student Marks
+## Update Student Marks
 
 ```http
 PUT /api/Student/UpdateStudentMarks
 ```
 
-Authorization:
+Access:
 
 * Admin
 * User
 
 ---
 
-### Delete Student Marks
+## Delete Student Marks
 
 ```http
 DELETE /api/Student/DeleteStudentMarks/{id}
 ```
 
-Authorization:
+Access:
 
 * Admin only
 
@@ -184,22 +334,62 @@ Authorization:
 
 # JWT Authentication
 
-After successful login, a JWT token is generated.
+After successful login:
 
-Use the token in Swagger or Postman:
+* JWT Access Token is generated
+* Refresh Token is generated
+* Refresh Token is stored in database
+
+Access token must be sent in Authorization header:
 
 ```text
-Authorization: Bearer YOUR_TOKEN
+Authorization: Bearer YOUR_ACCESS_TOKEN
+```
+
+---
+
+# Refresh Token Flow
+
+```text
+Login
+   ↓
+Access Token + Refresh Token Generated
+   ↓
+Access Token Expires
+   ↓
+Client Sends Refresh Token
+   ↓
+New Access Token Generated
+   ↓
+Old Refresh Token Deactivated
+   ↓
+New Refresh Token Generated
 ```
 
 ---
 
 # Dependency Injection
 
-Repository pattern and dependency injection are implemented using:
+Implemented using built-in ASP.NET Core DI container.
+
+Example:
 
 ```csharp
 builder.Services.AddScoped<IStudentRepository, StudentRepository>();
+
+builder.Services.AddScoped<IAuthRepository, AuthRepository>();
+
+builder.Services.AddScoped<ITokenService, TokenService>();
+```
+
+---
+
+# Middleware Registration
+
+```csharp
+app.UseMiddleware<LoggingMiddleware>();
+
+app.UseMiddleware<ExceptionMiddleware>();
 ```
 
 ---
@@ -210,6 +400,8 @@ builder.Services.AddScoped<IStudentRepository, StudentRepository>();
 Install-Package Microsoft.Data.SqlClient
 
 Install-Package Microsoft.AspNetCore.Authentication.JwtBearer
+
+Install-Package AspNetCoreRateLimit
 ```
 
 ---
@@ -217,33 +409,53 @@ Install-Package Microsoft.AspNetCore.Authentication.JwtBearer
 # Security Features
 
 * JWT Authentication
+* Refresh Tokens
+* Refresh Token Rotation
 * Role-Based Authorization
+* Rate Limiting
 * Parameterized SQL Queries
-* Protected API Endpoints
+* Global Exception Handling
 
 ---
 
 # Future Improvements
 
-* Async/Await implementation
 * Password Hashing using BCrypt
-* Refresh Tokens
-* Logging
-* Exception Middleware
-* Entity Framework Core
+* Serilog Integration
+* Database Logging
+* Docker Support
 * Unit Testing
 * Clean Architecture
-* Docker Support
+* CQRS Pattern
+* MediatR
+* Redis Caching
+* API Versioning
+
+---
+
+# Learning Concepts Covered
+
+This project demonstrates:
+
+* ASP.NET Core Web API
+* CRUD Operations
+* ADO.NET
+* SQL Server Stored Procedures
+* JWT Authentication
+* Refresh Tokens
+* Role-Based Authorization
+* Dependency Injection
+* Repository Pattern
+* Service Layer Pattern
+* Middleware
+* Logging
+* Exception Handling
+* Async/Await
+* Rate Limiting
+* Enterprise API Architecture
 
 ---
 
 # Author
 
-Developed as a practice project to learn:
-
-* ASP.NET Core Web API
-* ADO.NET
-* SQL Server
-* JWT Authentication
-* Dependency Injection
-* Enterprise API Architecture
+Developed as a practice project for learning enterprise-level ASP.NET Core backend development.
